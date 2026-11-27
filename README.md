@@ -1,5 +1,10 @@
 # The Passenger Archive
 
+![Godot](https://img.shields.io/badge/Godot-4.7-478CBF?logo=godotengine&logoColor=white)
+![C%23](https://img.shields.io/badge/C%23-239120?logo=csharp&logoColor=white)
+![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)
+![Renderer](https://img.shields.io/badge/Renderer-Mobile-222222)
+
 A first-person PS1-style psychological horror anthology set on a train that never stops.
 
 Each carriage holds a different story told through conversations, overheard fragments, and playable memories. Some carriages have an unwritten rule rooted in their story. The game never explains the rule; breaking it has consequences.
