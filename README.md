@@ -1,77 +1,118 @@
 # The Passenger Archive
 
-First-person PS1-style horror anthology on a train that never stops. Every carriage holds someone's story —
-told as dialogue, an overheard conversation, a memory you walk through. Stories are fictional, inspired by
-real cases, or (later) documented. Some carriages hide a rule that comes straight out of the victim's story.
-Nobody tells you the rule. Break it and the killer does to you what he did to the victim.
+A first-person PS1-style psychological horror anthology set on a train that never stops.
 
-You are not a detective. You are a passenger. You listen, you watch, you remember — and one man has been
-riding with you from carriage to carriage since the very start.
+Each carriage holds a different story told through conversations, overheard fragments, and playable memories. Some carriages have an unwritten rule rooted in their story. The game never explains the rule; breaking it has consequences.
 
-**Engine:** Godot 4.7 (.NET / C#) · **Renderer:** Mobile · **Status:** vertical-slice prototype (4 carriages, 3 played memories + the final)
+You are not a detective. You are a passenger.
 
-## Run
-1. Install Godot 4.7.x **.NET** build and the .NET 8 SDK.
-2. Open `project.godot`, let it build the C# solution (hammer icon → *Build*), press **F5**.
-3. If NuGet complains about the SDK version, edit the first line of `the-passanger-archive.csproj`
-   (`Godot.NET.Sdk/4.7.2`) to match your editor version exactly.
+**Tech stack:** Godot 4.7 .NET · C# · .NET 8 · Mobile renderer
+
+## Features
+
+- First-person exploration inside a train that moves only forward.
+- Four prototype carriages with different story structures.
+- Dialogue system with choices, flags, revealed information, and conditional effects.
+- Overheard conversations that the player may interrupt.
+- Playable memory scenes connected to the current carriage.
+- Hidden rules whose violation triggers a scripted horror sequence.
+- Checkpoints for carriages and memories.
+- Menu, pause screen, settings, and scare-intensity option.
+- PS1-inspired presentation with low-resolution rendering, vertex snapping, dithering, colour quantisation, grain, scanlines, and vignette.
+- Separate visual language for reality and memories: warm yellow-green reality and cold blue memory scenes.
+
+## Prototype Structure
+
+| Carriage | Format | Current content |
+|---|---|---|
+| 1 | Fictional story | A conversation and a playable memory about Viktor’s journey home. |
+| 2 | Story inspired by real cases | Two people talking, overheard dialogue, and an optional interruption. |
+| 3 | Story inspired by real cases | Five contradictory voices and a choice involving a stranger in the dark. |
+| 4 | Main character | Memories of boarding the train and reaching the empty terminus. |
+
+The current prototype uses fictionalised stories. Documented cases and sourced real-world context are not implemented.
+
+## Run Locally
+
+1. Install the **Godot 4.7 .NET** build and the .NET 8 SDK.
+2. Open `project.godot` in Godot.
+3. Build the C# solution using the **Build** button.
+4. Press **F5** to run the project.
+
+If the editor uses a different Godot .NET version, update the first line of `the-passanger-archive.csproj` to match that version.
 
 ## Controls
 
-The current visual/horror redesign adds saved spatial suspense encounters, revised cast models, 128px surfaces, shadowed lighting, dressed memories and a scare intensity setting. See [editing and horror notes](docs/HORROR_REDESIGN.md).
 | Key | Action |
 |---|---|
-| WASD / arrows, mouse | move, look |
-| E / Space / click | talk, use, advance a line, pick the highlighted option |
-| 1–6, W/S | pick an answer in a conversation |
-| Tab | your ticket (the destination is erased — it slowly comes back) |
-| R | retry after death / restart after the end |
-| Esc | pause / resume |
+| WASD / Arrow keys | Move |
+| Mouse | Look |
+| E / Space / Left click | Talk, interact, advance dialogue, or select the highlighted option |
+| 1–6 / W / S | Choose a dialogue answer |
+| Tab | Open the ticket |
+| R | Retry after death or restart after the ending |
+| Esc | Pause or resume |
 
-## The prototype carriages
-| # | Type | Structure | What it shows |
-|---|---|---|---|
-| 1 | Fiction | one person you can talk to + a **played memory** | Viktor's way home, four evenings, one more sign each time. Hidden rule: a phone rings in the carriage. |
-| 2 | Inspired | two people talking to each other; you **overhear** and may interrupt | a widow and her friend with flowers; a stuck door that a friendly stranger helps you open. |
-| 3 | Inspired | five voices that contradict each other | victim, newspaper reader, witness who "could do nothing", a liar, a friendly man who offers to guide you when the lights go out. |
-| 4 | Hero | the conductor opposite you | your memories: boarding in a hurry, and the empty terminus. The ending returns to the boarding scene. |
+## Architecture
 
-Always true: doors lock behind you (the train never goes back) · the conductor never explains and never lies ·
-the victim cannot be saved · after carriages 2–3 a card identifies the story as fictionalised.
-Documented cases and sourced real-world context are not implemented yet.
-
-## The man who rides with you
-In carriages 1, 2, 3 and in your own memories there is one man in different clothes:
-long coat → shirt with a newspaper → brown coat by the door. Same tells every time:
-he adjusts his cuff, and he says *«До кінця — то до кінця.»* Nothing marks him as dangerous. In carriage 2 he is kind to you.
-
-## Scene based revision
-New menu, pause, settings and carriage checkpoints are available. Dialogue JSON is in `data/dialogues`. The four-carriage slice is retained; final production art, real train recordings and documented stories remain future work.
-
-## How it works
-- The world loads saved carriage, memory, character, UI and audio scenes. See [scene editing workflow](docs/SCENE_WORKFLOW.md). PNG textures, SVG blood and WAV audio are checked-in resources.
-- **PS1 look:** vertex-snapping shader, world-space grime texture, internal render at window/3, Bayer dithering,
-  colour quantisation, grain, scanlines, vignette. Reality = warm yellow-green, memory = cold blue.
-- **Rule system:** a `RuleDef` per carriage (`RuleKind.PhoneRing`, `RuleKind.OfferGuide`). Violation →
-  lamps die, everyone freezes, the clacking stops, a saved attack animation plays with a matching prop, then blood, camera fall and a death card.
-- **Authoring:** edit `data/dialogues/*.json` for runtime conversations. `scripts/Data/Carriages.cs` defines people (`Alias` = what the hero sees, `Name` = revealed by `know`), dialogue templates,
-  (`DNode`/`Opt` graphs: what you ask changes what they say; flags `x` per carriage, `k:x` for the whole run), overheard scripts, rules, cards.
-  Effects (`;`-separated): `done`, `unstick`, `know[:id]`, `flag:x`, `memory:<id>`, `memend`, `walkgo`, `callend`, `kill`, `violate`.
-  Memories are in `scripts/World/MemoryScene.cs`; the conversation engine is `scripts/GameTalk.cs`.
-
-## Layout
-```
-scenes/Main.tscn            single scene
-scripts/Game.cs             flow: carriages, memories, doors, rule/death, ending
-scripts/GameTalk.cs         conversation engine (choices, flags, effects)
-scripts/Data/               CarriageData (types), Carriages (content)
-scripts/World/              CarriageBuilder, MemoryScene, FigureBuilder, Scenery, FlickerLight, TrainAudio, Geo, Ps1Materials
-scripts/Actors/             Player, Passenger
-scripts/Interact/           Interactable, DoorInteractable, ActionProp
-scripts/UI/Hud.cs
-shaders/                    ps1.gdshader, post_ps1.gdshader
-docs/DESIGN.md              concept, structure, world rules, art/sound, roadmap
+```text
+Game
+├── Carriage flow, memories, doors, rules, deaths, ending
+├── Dialogue system
+│   ├── Dialogue nodes and choices
+│   ├── Per-carriage and run-wide flags
+│   └── Runtime effects
+├── World generation
+│   ├── Carriages
+│   ├── Characters
+│   ├── Props and scenery
+│   └── Audio and lighting
+└── UI
+    ├── Dialogue
+    ├── Ticket
+    ├── Pause and settings
+    └── Death and ending cards
 ```
 
-## Git workflow
-`main` is stable; work in `feature/*` branches. Commit messages in English, imperative mood.
+Dialogue content is stored in `data/dialogues/`. The code in `scripts/Data/Carriages.cs` defines carriage data, characters, dialogue templates, rules, and effects.
+
+## Project Structure
+
+```text
+scenes/                 Main scene and reusable scenes
+scripts/
+├── Actors/             Player and passengers
+├── Data/               Carriage data and dialogue definitions
+├── Interact/           Interactable objects and doors
+├── UI/                 HUD and interface
+└── World/              Carriages, memories, characters, scenery, audio, lighting
+shaders/                PS1 presentation shaders
+data/dialogues/         Runtime dialogue content
+docs/                   Design, visual, horror, and scene-editing notes
+```
+
+## Roadmap
+
+### Completed
+
+- [x] Four-carriage vertical slice with an ending.
+- [x] First-person movement, interaction, doors, checkpoints, and retry flow.
+- [x] Dialogue system with choices, flags, effects, overheard conversations, and playable memories.
+- [x] Hidden-rule system and scripted death sequences.
+- [x] Menu, pause screen, settings, and scare-intensity option.
+- [x] PS1-inspired rendering and separate visual treatment for memories.
+
+### Planned
+
+- [ ] Polish the current vertical slice through playtesting.
+- [ ] Add final production art, sound design, and train recordings.
+- [ ] Expand the dialogue content and memory scenes.
+- [ ] Add additional carriages and stories.
+- [ ] Research and document real-world context for future stories.
+- [ ] Add screenshots or a short gameplay video to this README.
+
+## Documentation
+
+- [Game design](docs/DESIGN.md)
+- [Horror and visual redesign notes](docs/HORROR_REDESIGN.md)
+- [Scene editing workflow](docs/SCENE_WORKFLOW.md)
